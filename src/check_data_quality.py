@@ -92,5 +92,46 @@ try:
       .orderBy(F.desc("count")) \
       .show(truncate=False)
 
+    print("\nDISCOVERY DATE AND FIRE YEAR CONSISTENCY:")
+
+    date_check = df.filter(
+        F.col("DISCOVERY_DATE").isNotNull() &
+        (
+            F.year(F.col("DISCOVERY_DATE")) !=
+            F.col("FIRE_YEAR")
+        )
+    )
+
+    print("Inconsistent records:", date_check.count())
+
+    date_check.select(
+        "FOD_ID",
+        "FIRE_YEAR",
+        "DISCOVERY_DATE"
+    ).show(10, truncate=False)
+
+    print("\nEXTREME FIRE SIZE VALIDATION:")
+
+    df.select(
+        F.max("FIRE_SIZE").alias("max_fire_size"),
+        F.sum(
+            F.when(F.col("FIRE_SIZE") > 100000, 1).otherwise(0)
+        ).alias("fires_over_100k"),
+        F.sum(
+            F.when(F.col("FIRE_SIZE") > 1000000, 1).otherwise(0)
+        ).alias("fires_over_1m")
+    ).show()
+
+    print("\nTOP 10 LARGEST FIRES:")
+
+    df.select(
+        "FOD_ID",
+        "FIRE_YEAR",
+        "STATE",
+        "FIRE_SIZE"
+    ).orderBy(
+        F.desc("FIRE_SIZE")
+    ).show(10, truncate=False)
+
 finally:
     spark.stop()
