@@ -89,4 +89,56 @@ state_year_quality = (
 
 state_year_quality.show(20, truncate=False)
 
+
+print("\nFIRE RECORDS BY SOURCE SYSTEM:")
+
+source_summary = (
+    df.groupBy("SOURCE_SYSTEM")
+    .agg(
+        F.count("*").alias("total_fires"),
+        F.sum(
+            F.when(F.col("CAUSE_CATEGORY") == "Unknown", 1)
+             .otherwise(0)
+        ).alias("unknown_fires")
+    )
+    .withColumn(
+        "unknown_percentage",
+        F.round(
+            F.col("unknown_fires") / F.col("total_fires") * 100,
+            2
+        )
+    )
+    .orderBy(F.desc("total_fires"))
+)
+
+source_summary.show(50, truncate=False)
+
+
+print("\nSOURCE SYSTEMS IN CALIFORNIA AND VIRGINIA:")
+
+source_by_year = (
+    df.filter(
+        F.col("STATE").isin("CA", "VA") &
+        F.col("FIRE_YEAR").isin(1992, 2024)
+    )
+    .groupBy("STATE", "FIRE_YEAR", "SOURCE_SYSTEM")
+    .agg(
+        F.count("*").alias("total_fires"),
+        F.sum(
+            F.when(F.col("CAUSE_CATEGORY") == "Unknown", 1)
+             .otherwise(0)
+        ).alias("unknown_fires")
+    )
+    .withColumn(
+        "unknown_percentage",
+        F.round(
+            F.col("unknown_fires") / F.col("total_fires") * 100,
+            2
+        )
+    )
+    .orderBy("STATE", "FIRE_YEAR", F.desc("total_fires"))
+)
+
+source_by_year.show(50, truncate=False)
+
 spark.stop()
