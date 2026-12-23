@@ -55,4 +55,23 @@ year_check = (
 
 year_check.show(20, truncate=False)
 
+# Save aggregated results for Report 3
+output_dir = project_dir / "reports" / "aggregated"
+
+print("\nSAVING AGGREGATED RESULTS...")
+
+# Annual statistics by wildfire cause
+analysis.coalesce(1).write \
+    .mode("overwrite") \
+    .option("header", True) \
+    .csv(str(output_dir / "yearly_by_cause"))
+
+# Average annual statistics by historical period
+period_summary.coalesce(1).write \
+    .mode("overwrite") \
+    .option("header", True) \
+    .csv(str(output_dir / "period_summary"))
+
+print("Aggregated results saved successfully.")
+
 spark.stop()
