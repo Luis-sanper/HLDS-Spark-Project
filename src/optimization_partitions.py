@@ -80,21 +80,21 @@ for num_partitions in [2, 4, 8]:
 
     average = sum(times) / len(times)
 
-baseline_average = sum(baseline_times) / len(baseline_times)
+    baseline_average = sum(baseline_times) / len(baseline_times)
 
-difference = (
-    (average - baseline_average) / baseline_average
-) * 100
+    difference = (
+        (average - baseline_average) / baseline_average
+    ) * 100
 
-print(f"Average: {average:.3f} seconds")
-print(f"Difference vs baseline: {difference:+.2f}%")
+    print(f"Average: {average:.3f} seconds")
+    print(f"Difference vs baseline: {difference:+.2f}%")
 
-if difference > 0:
-    print("Repartitioning was slower than the baseline.")
-elif difference < 0:
-    print("Repartitioning improved execution time.")
-else:
-    print("Execution time was unchanged.")
+    if difference > 0:
+        print("Repartitioning was slower than the baseline.")
+    elif difference < 0:
+        print("Repartitioning improved execution time.")
+    else:
+        print("Execution time was unchanged.")
 
 
 spark.stop()
